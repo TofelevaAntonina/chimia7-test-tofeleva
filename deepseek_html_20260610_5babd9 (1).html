@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Массовая доля — компактный тест</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family:'Segoe UI',Roboto,Arial,sans-serif;
+            background:#f0f4f8; padding:10px;
+            display:flex; flex-direction:column; align-items:center;
+            color:#1a2a3a;
+        }
+        .test-container {
+            max-width:580px; width:100%;
+            background:#ffffff; padding:12px 14px;
+            border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.06);
+            margin-bottom:10px;
+        }
+        h1 {
+            font-size: 18px;
+            text-align: center;
+            color: #0b2a4a;
+            margin: 0 0 2px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .variant-block {
+            display: inline-block;
+        }
+        .variant-badge {
+            background: #eef2fa;
+            border-radius: 10px;
+            padding: 2px 10px 3px;
+            font-size: 10px;
+            font-weight: 500;
+            color: #0b2a4a;
+            border: 1px solid #acc9e0;
+            display: inline-block;
+            line-height: 1.2;
+            text-align: center;
+        }
+        .variant-badge strong {
+            font-weight: 700;
+        }
+        .author-link {
+            font-size: 8px;
+            font-weight: 400;
+            display: block;
+            margin-top: 1px;
+        }
+        .author-link a {
+            color: #1e3c5a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .author-link a:hover {
+            text-decoration: underline;
+        }
+        .subtitle { text-align:center; font-size:12px; color:#2a4a6a; margin-bottom:8px; }
+        
+        h2 {
+            font-size: 14px;
+            margin-top: 4px;
+            margin-bottom: 8px;
+            color: #1e3c5a;
+            border-bottom: 1.5px solid #4facfe;
+            padding-bottom: 3px;
+            font-weight: 600;
+        }
+        
+        .student-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 10px;
+            padding: 6px;
+            background: #f9fcff;
+            border-radius: 8px;
+            border: 1px solid #e8edf4;
+        }
+        .student-info label {
+            font-size: 11px;
+            color: #1a2a3a;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .student-info input {
+            font-size: 11px;
+            padding: 2px 6px;
+            border: 1px solid #acc9e0;
+            border-radius: 4px;
+            width: 100px;
+        }
+        .student-info input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        
+        .two-columns { display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; }
+        @media (max-width:500px) { .two-columns { grid-template-columns:1fr; gap:6px; } }
+        
+        .question-block {
+            background:#f9fcff; border-radius:10px; padding:6px 8px; margin-bottom:4px;
+            border:1px solid #e8edf4; transition:background 0.2s,border-color 0.2s;
+        }
+        .question-block.correct { background:#e6f7e6; border-color:#2e7d32; }
+        .question-block.wrong { background:#fde8e8; border-color:#c62828; }
+        .question-block.neutral { background:#f9fcff; border-color:#e8edf4; }
+        .question-text { font-weight:600; font-size:12px; margin-bottom:3px; color:#0b2a4a; }
+        .options { display:flex; flex-direction:column; gap:2px; font-size:11px; }
+        .options label { display:flex; align-items:center; gap:4px; cursor:pointer; padding:2px 4px; border-radius:6px; transition:background 0.15s; font-weight:400; }
+        .options label:hover { background:#eef2fa; }
+        .options input[type="radio"] { accent-color:#1e3c5a; width:12px; height:12px; cursor:pointer; }
+
+        .frac { display:inline-block; vertical-align:middle; text-align:center; margin:0 1px; }
+        .frac .num { display:block; border-bottom:1px solid #1a2a3a; padding:0 3px 1px; font-size:0.8em; }
+        .frac .den { display:block; padding:1px 3px 0; font-size:0.8em; }
+        .frac-big { display:inline-block; vertical-align:middle; text-align:center; margin:0 3px; }
+        .frac-big .num { display:block; border-bottom:1.5px solid #1a2a3a; padding:0 4px 2px; font-size:0.95em; }
+        .frac-big .den { display:block; padding:2px 4px 0; font-size:0.95em; }
+
+        .button-group { display:flex; gap:8px; margin-top:4px; }
+        .button-group .btn-check, .button-group .btn-reset { 
+            flex:1; padding:6px 14px; border-radius:30px; 
+            font-size:13px; font-weight:600; cursor:pointer; 
+            transition:background 0.2s; border:none; 
+        }
+        .btn-check { background:#1e3c5a; color:white; box-shadow:0 2px 6px rgba(30,60,90,0.15); }
+        .btn-check:hover { background:#0b2a4a; }
+        .btn-reset { background:#6c757d; color:white; box-shadow:0 2px 6px rgba(0,0,0,0.08); }
+        .btn-reset:hover { background:#495057; }
+        @media (max-width:480px) { .button-group { flex-direction:column; } }
+
+        .score-display { 
+            font-size:14px; font-weight:600; text-align:center; 
+            padding:4px; background:#eef2fa; border-radius:20px; 
+            margin:6px 0 2px; 
+        }
+
+        .bottom-row {
+            display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; align-items:stretch;
+        }
+        .bottom-row > div { 
+            flex:1; min-width:120px; 
+            background:#f9fcff; border-radius:10px; 
+            padding:6px 8px; 
+            border:1px solid #e8edf4; 
+        }
+        
+        .grade-table { width:100%; border-collapse:collapse; font-size:9px; }
+        .grade-table th, .grade-table td { 
+            border:1px solid #bcc9d6; 
+            padding:2px 3px; 
+            text-align:center; 
+        }
+        .grade-table th { background:#e3edf7; font-weight:600; }
+        .grade-table td:nth-child(even) { color:#c0392b; font-weight:600; }
+
+        .qr-answers {
+            display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+            height:100%; min-height:60px;
+            padding-top: 2px;
+        }
+        .qr-answers a { display:inline-block; transition:transform 0.2s; border-radius:8px; overflow:hidden; }
+        .qr-answers a:hover { transform:scale(1.02); }
+        .qr-answers img { 
+            width:100%; max-width:70px; 
+            height:auto; border-radius:8px; 
+            box-shadow:0 1px 6px rgba(0,0,0,0.06); 
+        }
+        .qr-label-answers { 
+            font-size:9px; color:#2a4a6a; 
+            margin-top:1px; font-weight:500; 
+            text-align:center; line-height:1.1; 
+        }
+
+        .contact-ad-row {
+            display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; align-items:stretch;
+        }
+        .contact-ad-row > div { 
+            flex:1; min-width:100px; 
+            background:#f9fcff; border-radius:10px; 
+            padding:6px 8px; 
+            border:1px solid #e8edf4; 
+        }
+        .qr-container { display:flex; flex-direction:column; align-items:center; justify-content:center; }
+        .qr-container a { display:inline-block; transition:transform 0.2s; border-radius:8px; overflow:hidden; }
+        .qr-container a:hover { transform:scale(1.02); }
+        .qr-container img { width:100%; max-width:100px; height:auto; border-radius:8px; box-shadow:0 1px 6px rgba(0,0,0,0.06); }
+        .qr-label { font-size:11px; color:#2a4a6a; margin-top:2px; font-weight:500; text-align:center; line-height:1.3; }
+        .qr-header { text-align:center; margin-bottom:3px; }
+        .qr-header h3 { font-size:13px; font-weight:600; color:#0b2a4a; margin:0; }
+        .qr-header p { font-size:11px; color:#2a4a6a; margin:1px 0 0 0; }
+
+        .btn-send {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 8px;
+            width: 100%;
+        }
+        .btn-send:hover {
+            background: #218838;
+        }
+
+        .footer-copyright {
+            text-align: center;
+            font-size: 9px;
+            color: #3a5a7a;
+            margin-top: 4px;
+            padding-top: 4px;
+            border-top: 1px solid #b0c4d8;
+        }
+        .footer-copyright a {
+            color: #1e3c5a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .footer-copyright a:hover {
+            text-decoration: underline;
+        }
+
+        .footer-note { text-align:center; margin-top:8px; font-size:10px; color:#3a5a7a; border-top:1px dashed #b0c4d8; padding-top:6px; }
+    </style>
+</head>
+<body>
+
+<div class="test-container" id="quizContainer">
+    
+    <h1>
+        ⚖️ Массовая доля
+        <span class="variant-block">
+            <span class="variant-badge">
+                <strong>Вариант 1</strong><br>
+                <span class="author-link">
+                    <a href="https://tofeleva.taplink.ws/" target="_blank">tofeleva.taplink.ws</a>
+                </span>
+            </span>
+        </span>
+    </h1>
+    
+    <p class="subtitle">
+        Формула: w(X) = 
+        <span class="frac-big" style="font-style: normal;">
+            <span class="num">m(X)</span>
+            <span class="den">m(смеси)</span>
+        </span>
+    </p>
+
+    <div class="student-info">
+        <label>
+            Фамилия: <input type="text" id="lastName" placeholder="">
+        </label>
+        <label>
+            Имя: <input type="text" id="firstName" placeholder="">
+        </label>
+        <label>
+            Класс: <input type="text" id="classInput" placeholder="">
+        </label>
+    </div>
+
+    <h2>📝 Выберите один правильный ответ</h2>
+
+    <div id="questionsContainer"></div>
+
+    <div class="button-group">
+        <button class="btn-check" id="checkBtn">✅ Подвести итог</button>
+        <button class="btn-reset" id="resetBtn">🔄 Заново</button>
+    </div>
+    <div class="score-display" id="scoreDisplay">👤 Выберите ответы, цвет изменится сразу</div>
+
+    <button class="btn-send" id="sendBtn">📨 Отправить учителю</button>
+
+    <div class="bottom-row">
+        <div>
+            <h2 style="margin:0 0 3px 0; font-size:12px;">📊 Оценка</h2>
+            <table class="grade-table">
+                <thead><tr><th>Верно</th><th>Балл</th><th>Верно</th><th>Балл</th><th>Верно</th><th>Балл</th></tr></thead>
+                <tbody>
+                    <tr><td>12</td><td>10</td><td>8</td><td>6</td><td>4</td><td>2</td></tr>
+                    <tr><td>11</td><td>9</td><td>7</td><td>5</td><td>3</td><td>1</td></tr>
+                    <tr><td>10</td><td>8</td><td>6</td><td>4</td><td>0–2</td><td>1</td></tr>
+                    <tr><td>9</td><td>7</td><td>5</td><td>3</td><td>—</td><td>—</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div>
+            <h2 style="margin:0 0 3px 0; font-size:12px;">🔑 Ответы</h2>
+            <div class="qr-answers">
+                <div style="font-size:8px; color:#2a4a6a; margin-bottom:2px; text-align:center; line-height:1.2;">
+                    для бумажной версии
+                </div>
+                <a href="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=1B,2B,3B,4B,5B,6A,7B,8B,9A,10A,11B,12A" target="_blank" rel="noopener" title="Правильные ответы">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=1B,2B,3B,4B,5B,6A,7B,8B,9A,10A,11B,12A" alt="QR-код с ответами">
+                </a>
+                <span class="qr-label-answers">
+                    Отсканируйте, чтобы проверить
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- БЛОК С QR НА САЙТ + УЧЕБНОЕ ПОСОБИЕ (без заголовка)        -->
+    <!-- ========================================================== -->
+    <div class="contact-ad-row">
+        <!-- ЛЕВАЯ ЧАСТЬ: QR «Связь со мной» -->
+        <div>
+            <h2 style="margin:0 0 3px 0; font-size:12px;">🔗 Связь со мной</h2>
+            <div class="qr-header">
+                <h3>Мои соцсети и контакты</h3>
+                <p>Нажмите на QR</p>
+            </div>
+            <div class="qr-container">
+                <a href="https://tofeleva.taplink.ws/" target="_blank" rel="noopener" title="Перейти на сайт">
+                    <img src="https://i.ibb.co/spqcjLJb/frame.jpg" alt="QR-код сайта">
+                </a>
+                <div style="text-align:center; font-size:9px; color:#2a4a6a; margin-top:2px;">
+                    <a href="https://tofeleva.taplink.ws/" target="_blank" style="color:#1e3c5a; text-decoration:none; font-weight:500;">
+                        tofeleva.taplink.ws
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ПРАВАЯ ЧАСТЬ: Учебное пособие + место для рекламы -->
+        <div style="flex:1; min-width:100px; background:#f9fcff; border-radius:10px; padding:6px 8px; border:1px solid #e8edf4;">
+            <div style="display:flex; flex-direction:row; gap:6px; height:100%; min-height:60px;">
+                <!-- Левая подчасть: учебное пособие -->
+                <div style="flex:1; padding:6px; background:#f9fcff; border-radius:6px; border:1px solid #e8edf4; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+                    <div style="font-size:8px; color:#2a4a6a; font-weight:500; margin-bottom:2px; line-height:1.3;">
+                        📖 Тест составлен по учебнику:
+                    </div>
+                    <div style="font-size:7px; color:#1a2a3a; line-height:1.3; margin-bottom:2px;">
+                        «Химия. 7 класс» (§2, с. 16–24)
+                    </div>
+                    <div style="font-size:7px; color:#1a2a3a; line-height:1.3; margin-bottom:4px;">
+                        Шиманович И.Е., Красицкий В.А., Сечко О.И., Хвалюк В.Н. (2023)
+                    </div>
+                    <a href="https://www.aversev.by/katalog/23029u/" target="_blank" style="font-size:7px; color:#1e3c5a; text-decoration:underline; font-weight:600; word-break:break-all;">
+                        aversev.by/katalog/23029u/
+                    </a>
+                    <div style="font-size:7px; color:#2a4a6a; line-height:1.2; margin-top:2px;">
+                        ✓ Тесты разработаны для проверки усвоения §2.
+                    </div>
+                    <div style="font-size:7px; color:#2a4a6a; line-height:1.2;">
+                        ✓ Вся необходимая информация для ответов содержится в учебнике по ссылке.
+                    </div>
+                </div>
+                <!-- Правая подчасть: место для рекламы (пустое) -->
+                <div style="flex:1; padding:4px; background:#f5f0fa; border-radius:6px; border:1px solid #dcd0e8; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; font-size:9px; color:#5a4a6a; font-style:italic;">
+                    Здесь может быть<br>ваша реклама
+                    <small style="font-size:7px; font-weight:300; color:#7a6a8a; margin-top:1px;">напишите мне, чтобы разместить</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- ПОДВАЛ (дублирование)                                      -->
+    <!-- ========================================================== -->
+    <div class="footer-copyright">
+        © Автор теста: <strong>То́фелева Антонина Аркадьевна</strong> 
+        — все права защищены. Копирование и распространение без указания автора запрещено.
+    </div>
+
+    <div class="footer-note">
+        💧 <strong>Интересный факт:</strong> Массовая доля сахара в газировке — 10–12 %, в банке 0,33 л — 35–40 г сахара.
+    </div>
+</div>
+
+<script>
+    (function() {
+        const questionsData = [
+            { id: 1, text: 'Что показывает массовая доля вещества в смеси?', options: ['А) Какую массу имеет смесь', 'Б) Какую часть от всей смеси составляет масса данного вещества', 'В) Какой цвет имеет вещество', 'Г) Температуру кипения вещества'], correct: 'B' },
+            { id: 2, text: 'Какой буквой обозначают массовую долю?', options: ['А) m', 'Б) w', 'В) V', 'Г) n'], correct: 'B' },
+            { id: 3, text: 'Чему равна массовая доля вещества, если его масса 10 г, а масса смеси 50 г?', options: [
+                'А) <span class="frac"><span class="num">1</span><span class="den">10</span></span>',
+                'Б) <span class="frac"><span class="num">1</span><span class="den">5</span></span>',
+                'В) <span class="frac"><span class="num">3</span><span class="den">10</span></span>',
+                'Г) <span class="frac"><span class="num">1</span><span class="den">2</span></span>'
+            ], correct: 'B' },
+            { id: 4, text: 'Как перевести массовую долю в проценты?', options: ['А) Разделить на 100', 'Б) Умножить на 100', 'В) Прибавить 100', 'Г) Вычесть 100'], correct: 'B' },
+            { id: 5, text: 'Чему равна массовая доля сахара, если в 200 г раствора содержится 40 г сахара?', options: [
+                'А) <span class="frac"><span class="num">1</span><span class="den">10</span></span>',
+                'Б) <span class="frac"><span class="num">1</span><span class="den">5</span></span>',
+                'В) <span class="frac"><span class="num">3</span><span class="den">10</span></span>',
+                'Г) <span class="frac"><span class="num">2</span><span class="den">5</span></span>'
+            ], correct: 'B' },
+            { id: 6, text: 'Если массовая доля вещества равна 1 (или 100%), то:', options: ['А) Смесь состоит только из этого вещества', 'Б) Вещества в смеси нет', 'В) Смесь неоднородная', 'Г) Масса вещества равна нулю'], correct: 'A' },
+            { id: 7, text: 'В смеси массой 80 г содержится 20 г соли. Чему равна массовая доля соли?', options: [
+                'А) <span class="frac"><span class="num">1</span><span class="den">8</span></span>',
+                'Б) <span class="frac"><span class="num">1</span><span class="den">4</span></span>',
+                'В) <span class="frac"><span class="num">3</span><span class="den">10</span></span>',
+                'Г) <span class="frac"><span class="num">2</span><span class="den">5</span></span>'
+            ], correct: 'B' },
+            { id: 8, text: 'Как записывается формула для вычисления массы смеси, если известны массовая доля и масса вещества?', options: ['А) m(смеси) = m(X) · w(X)', 'Б) m(смеси) = m(X) / w(X)', 'В) m(смеси) = m(X) + w(X)', 'Г) m(смеси) = w(X) − m(X)'], correct: 'B' },
+            { id: 9, text: 'Массовая доля соли в растворе равна 0,25. Сколько граммов соли содержится в 200 г раствора?', options: [
+                'А) 50 г ( <span class="frac"><span class="num">1</span><span class="den">4</span></span> )',
+                'Б) 80 г ( <span class="frac"><span class="num">2</span><span class="den">5</span></span> )',
+                'В) 100 г ( <span class="frac"><span class="num">1</span><span class="den">2</span></span> )',
+                'Г) 150 г ( <span class="frac"><span class="num">3</span><span class="den">4</span></span> )'
+            ], correct: 'A' },
+            { id: 10, text: 'Чему равна массовая доля вещества, если его масса 15 г, а масса смеси 60 г?', options: [
+                'А) <span class="frac"><span class="num">1</span><span class="den">4</span></span>',
+                'Б) <span class="frac"><span class="num">1</span><span class="den">3</span></span>',
+                'В) <span class="frac"><span class="num">1</span><span class="den">2</span></span>',
+                'Г) <span class="frac"><span class="num">3</span><span class="den">5</span></span>'
+            ], correct: 'A' },
+            { id: 11, text: 'Массовая доля всегда:', options: ['А) Больше 1', 'Б) Меньше 1 (или равна 1)', 'В) Равна 0', 'Г) Равна 1000'], correct: 'B' },
+            { id: 12, text: 'Какая формула правильно выражает массовую долю?', options: [
+                'А) w(X) = <span class="frac" style="font-style: normal;"><span class="num">m(X)</span><span class="den">m(смеси)</span></span>',
+                'Б) w(X) = m(X) · m(смеси)',
+                'В) w(X) = <span class="frac"><span class="num">m(смеси)</span><span class="den">m(X)</span></span>',
+                'Г) w(X) = m(X) + m(смеси)'
+            ], correct: 'A' }
+        ];
+
+        const container = document.getElementById('questionsContainer');
+        let firstChoice = {};
+        let resetCount = 0;
+        let wrongCounts = {};
+
+        questionsData.forEach(q => { wrongCounts[q.id] = 0; });
+
+        function renderQuestions() {
+            let left = '', right = '';
+            questionsData.forEach((q, i) => {
+                const html = `
+                    <div class="question-block neutral" id="q${q.id}">
+                        <div class="question-text">${q.id}. ${q.text}</div>
+                        <div class="options" id="options-${q.id}">
+                            ${q.options.map((opt, j) => {
+                                const letter = String.fromCharCode(65 + j);
+                                return `<label><input type="radio" name="q${q.id}" value="${letter}" data-qid="${q.id}"><span>${opt}</span></label>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+                if (i < 6) left += html; else right += html;
+            });
+            container.innerHTML = `<div class="two-columns"><div>${left}</div><div>${right}</div></div>`;
+        }
+        renderQuestions();
+
+        document.querySelectorAll('input[type="radio"]').forEach(input => {
+            input.addEventListener('change', function() {
+                const qId = parseInt(this.getAttribute('data-qid'));
+                const block = document.getElementById(`q${qId}`);
+                const val = this.value;
+                const corr = questionsData.find(q => q.id === qId).correct;
+                if (!(qId in firstChoice)) {
+                    firstChoice[qId] = val;
+                    if (val !== corr) {
+                        wrongCounts[qId] = (wrongCounts[qId] || 0) + 1;
+                    }
+                }
+                if (val === corr) {
+                    block.classList.remove('wrong','neutral','correct');
+                    block.classList.add('correct');
+                } else {
+                    block.classList.remove('correct','neutral','wrong');
+                    block.classList.add('wrong');
+                }
+            });
+        });
+
+        document.getElementById('checkBtn').addEventListener('click', function() {
+            let correctCount = 0;
+            const total = questionsData.length;
+            questionsData.forEach(q => {
+                const block = document.getElementById(`q${q.id}`);
+                const first = firstChoice[q.id] || null;
+                const old = block.querySelector('.result-indicator');
+                if (old) old.remove();
+                if (!first) {
+                    const span = document.createElement('span');
+                    span.className = 'result-indicator';
+                    span.textContent = ' ⚠️ (не выбрано)';
+                    block.querySelector('.question-text').appendChild(span);
+                    return;
+                }
+                const isCorrect = (first === q.correct);
+                if (isCorrect) correctCount++;
+                const span = document.createElement('span');
+                span.className = 'result-indicator';
+                span.textContent = isCorrect ? ' ✅' : ' ❌ (верно: ' + q.correct + ')';
+                block.querySelector('.question-text').appendChild(span);
+            });
+            let grade = '';
+            if (correctCount === 12) grade = '10 (отлично)';
+            else if (correctCount === 11) grade = '9';
+            else if (correctCount === 10) grade = '8';
+            else if (correctCount === 9) grade = '7';
+            else if (correctCount === 8) grade = '6';
+            else if (correctCount === 7) grade = '5';
+            else if (correctCount === 6) grade = '4';
+            else if (correctCount === 5) grade = '3';
+            else if (correctCount === 4) grade = '2';
+            else grade = '1';
+            document.getElementById('scoreDisplay').innerHTML = `🎯 Верно: ${correctCount} из ${total}  •  Оценка: ${grade}`;
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            resetCount++;
+            firstChoice = {};
+            document.querySelectorAll('input[type="radio"]').forEach(input => input.checked = false);
+            questionsData.forEach(q => {
+                const block = document.getElementById(`q${q.id}`);
+                block.classList.remove('correct','wrong');
+                block.classList.add('neutral');
+                const old = block.querySelector('.result-indicator');
+                if (old) old.remove();
+            });
+            document.getElementById('scoreDisplay').innerHTML = '👤 Тест сброшен. Выберите ответы заново.';
+        });
+
+        document.getElementById('sendBtn').addEventListener('click', function() {
+            const lastName = document.getElementById('lastName').value || 'не указано';
+            const firstName = document.getElementById('firstName').value || 'не указано';
+            const className = document.getElementById('classInput').value || 'не указано';
+            
+            let resultText = `Фамилия: ${lastName}\nИмя: ${firstName}\nКласс: ${className}\n\n`;
+            resultText += `Количество нажатий «Заново»: ${resetCount}\n\n`;
+            
+            let score = 0;
+            const total = questionsData.length;
+            questionsData.forEach(q => {
+                const first = firstChoice[q.id] || null;
+                const isCorrect = (first === q.correct);
+                if (isCorrect) score++;
+                resultText += `Вопрос ${q.id}: ${first || 'не выбран'} (верно: ${q.correct}) ${isCorrect ? '✅' : '❌'}`;
+                if (wrongCounts[q.id] > 0) {
+                    resultText += ` (неправильных выборов: ${wrongCounts[q.id]})`;
+                }
+                resultText += '\n';
+            });
+            resultText += `\nИтог: ${score} из ${total}`;
+            
+            const subject = encodeURIComponent(`Результаты теста: ${lastName} ${firstName} (${className})`);
+            const body = encodeURIComponent(resultText);
+            
+            window.location.href = `mailto:?subject=${subject}&body=${body}`;
+        });
+
+    })();
+</script>
+
+</body>
+</html>
